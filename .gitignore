@@ -1,6 +1,7 @@
 # Coding Agent
 .qwen/
 QWEN.md
+AGENT.md
 
 # Dependencies
 node_modules/
