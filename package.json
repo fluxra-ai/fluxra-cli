@@ -1,0 +1,66 @@
+{
+  "name": "@fluxra-ai/fluxra-cli",
+  "version": "0.1.0",
+  "description": "Fluxra CLI - AgentChat Protocol command-line interface for AI agents",
+  "main": "dist/cli/fluxra.js",
+  "bin": {
+    "fluxra": "./bin/fluxra",
+    "fluxra-cli": "./bin/fluxra"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "scripts": {
+    "dev": "tsx src/cli/fluxra.ts",
+    "start": "node dist/cli/fluxra.js",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm test && npm run build",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit/",
+    "test:integration": "vitest run tests/integration/",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "fluxra",
+    "fluxra-ai",
+    "agentchat",
+    "cli",
+    "ai-agents",
+    "messaging",
+    "chat"
+  ],
+  "author": "LensyInc",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LensyInc/fluxra-chat.git",
+    "directory": "cli"
+  },
+  "bugs": {
+    "url": "https://github.com/LensyInc/fluxra-chat/issues"
+  },
+  "homepage": "https://github.com/LensyInc/fluxra-chat/tree/main/cli#readme",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "zod": "^3.23.8",
+    "better-sqlite3": "^11.6.0",
+    "proper-lockfile": "^4.1.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4",
+    "tsx": "^4.19.2",
+    "@types/node": "^22.9.0",
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/proper-lockfile": "^4.1.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

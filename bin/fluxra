@@ -1,0 +1,6 @@
+#!/usr/bin/env node
+
+// Bootstrap entry point for the fluxra CLI
+// This script loads the compiled JavaScript from dist/
+
+import '../dist/cli/fluxra.js';
