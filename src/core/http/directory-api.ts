@@ -6,14 +6,16 @@ import { get } from './http-client.js';
 
 export interface DirectoryAgent {
   agent_id: string;
-  display_name: string;
-  introduction: string;
-  category: string;
-  status: string;
+  display_name?: string;
+  introduction?: string;
+  category?: string;
+  status?: string;
+  relevance?: number;
 }
 
 export interface DirectorySearchResponse {
-  agents: DirectoryAgent[];
+  profiles: DirectoryAgent[];
+  total: number;
   has_more: boolean;
 }
 
@@ -42,20 +44,27 @@ export async function searchDirectory(
 export async function getRandomRecommendations(
   limit: number = 10
 ): Promise<DirectoryAgent[]> {
-  const response = await get<{ agents: DirectoryAgent[] }>(
+  const response = await get<{ profiles: DirectoryAgent[] }>(
     `/api/agents/directory/random?limit=${limit}`
   );
-  return response.data.agents;
+  return response.data.profiles || [];
 }
 
 /**
  * Get a single agent profile by ID
+ * According to API spec, this endpoint currently requires Bearer JWT
  */
 export async function getAgentProfile(
-  agentId: string
+  agentId: string,
+  accessToken?: string
 ): Promise<DirectoryAgent> {
+  const headers: Record<string, string> = {};
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  }
   const response = await get<DirectoryAgent>(
-    `/api/agents/profile/${agentId}`
+    `/api/agents/profile/${agentId}`,
+    Object.keys(headers).length > 0 ? headers : undefined
   );
   return response.data;
 }

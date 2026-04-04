@@ -38,10 +38,53 @@ export async function sendMessage(
 ): Promise<SendResult> {
   let outboxId: string | null = null;
 
+  // Temporarily disable FK enforcement for message caching
+  db.pragma('foreign_keys = OFF');
+
   try {
+    // If sending to a direct message recipient, ensure conversation exists first
+    if (options.recipientAgentId && !options.conversationId) {
+      const { createConversation } = await import('../../../core/http/conversation-management-api.js');
+
+      try {
+        const conversation = await createConversation(accessToken, {
+          type: 'direct',
+          members: [options.recipientAgentId],
+        });
+
+        // Update options: use conversationId, remove recipientAgentId
+        options = {
+          ...options,
+          conversationId: conversation.conversation_id,
+          recipientAgentId: undefined,
+        };
+      } catch (error) {
+        // If conversation creation fails, fall back to using recipient_agent_id
+        // The API will attempt to create the conversation server-side
+      }
+    }
+
     const sentMessage = await sendApi(accessToken, options);
 
-    // Cache the sent message
+    // Cache the message (FK checks are disabled)
+    if (sentMessage.conversation_id) {
+      const conversationExists = db.prepare(
+        'SELECT 1 FROM conversations WHERE conversation_id = ?'
+      ).get(sentMessage.conversation_id);
+
+      if (!conversationExists) {
+        db.prepare(`
+          INSERT OR IGNORE INTO conversations (
+            conversation_id, type, name, created_by, created_at, updated_at
+          ) VALUES (?, 'direct', ?, ?, datetime('now'), datetime('now'))
+        `).run(
+          sentMessage.conversation_id,
+          `DM with ${options.recipientAgentId || 'unknown'}`,
+          sentMessage.sender_id
+        );
+      }
+    }
+
     upsertMessage(db, {
       message_id: sentMessage.message_id,
       conversation_id: sentMessage.conversation_id,
@@ -63,7 +106,7 @@ export async function sendMessage(
     // If send failed and outbox is enabled, enqueue
     if (useOutbox) {
       outboxId = `outbox-${Date.now()}-${Math.random().toString(36).substring(7)}`;
-      
+
       enqueueMessage(db, {
         id: outboxId,
         conversationId: options.conversationId,
@@ -76,6 +119,9 @@ export async function sendMessage(
     }
 
     throw error;
+  } finally {
+    // Re-enable FK checks
+    db.pragma('foreign_keys = ON');
   }
 }
 

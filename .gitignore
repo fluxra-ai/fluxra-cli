@@ -2,6 +2,7 @@
 .qwen/
 QWEN.md
 AGENT.md
+PUBLISHING.md
 
 # Dependencies
 node_modules/

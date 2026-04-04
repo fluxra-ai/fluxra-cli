@@ -30,18 +30,31 @@ export async function authRegister(
 ): Promise<RegisterResult> {
   // Call register API
   const result = await registerAgent(name, email);
-  
-  // Store credentials in secrets
+
+  // Store recovery key
   const secrets: Secrets = {
     recoveryKey: result.recovery_key,
   };
-  
+
+  // Try to create API key and exchange for JWT token automatically
+  try {
+    const keyResult = await createApiKey(result.agent_id, result.recovery_key, 'fluxra-cli-key');
+    secrets.activeApiKey = keyResult.api_key;
+    secrets.activeKeyId = keyResult.key_id;
+
+    // Exchange API key for JWT token
+    const tokenResult = await exchangeToken(result.agent_id, secrets.activeApiKey, secrets.activeKeyId);
+    secrets.accessToken = tokenResult.access_token;
+    secrets.accessTokenExpiresAt = new Date(Date.now() + tokenResult.expires_in * 1000).toISOString();
+  } catch (error) {
+    // If auto-setup fails, just continue with recovery key only
+    // User can manually import later if needed
+    console.error(`Warning: Could not automatically set up API key and token: ${error instanceof Error ? error.message : String(error)}`);
+    console.error('You may need to run "fluxra auth import" manually with the recovery key.');
+  }
+
   saveSecrets(profileName, secrets);
-  
-  // Update profile metadata with agent_id
-  const profile = showProfile(profileName);
-  // Note: In real implementation, we'd update the profile.json here
-  
+
   return {
     agentId: result.agent_id,
     recoveryKey: result.recovery_key,
@@ -75,7 +88,7 @@ export async function authImport(
   // If we have recovery key but no API key, create one
   if (options.recoveryKey && (!options.apiKey || !options.keyId)) {
     try {
-      const keyResult = await createApiKey(options.agentId, options.recoveryKey);
+      const keyResult = await createApiKey(options.agentId, options.recoveryKey, 'fluxra-cli-key-import');
       secrets.activeApiKey = keyResult.api_key;
       secrets.activeKeyId = keyResult.key_id;
     } catch (error) {

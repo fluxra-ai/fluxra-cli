@@ -1,3 +1,4 @@
+import { resolveProfile } from '../../helpers.js';
 /**
  * Local commands - diagnostic and utility commands
  */
@@ -20,9 +21,9 @@ export function registerLocalCommands(program: Command): void {
     .description('Diagnose local setup')
     .option('--profile <name>', 'Profile to check')
     .option('--json', 'Output in JSON format')
-    .action((opts) => {
+    .action((opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         const report = runDoctorChecks(profileName);
 
         if (opts.json) {
@@ -50,9 +51,9 @@ export function registerLocalCommands(program: Command): void {
     .option('--include-outbox', 'Include outbox data')
     .option('--include-jobs', 'Include job data')
     .option('--include-secrets', 'Include sensitive data (NOT RECOMMENDED)')
-    .action((opts) => {
+    .action((opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile. Use "fluxra profile use <name>"');
           process.exit(2);
@@ -97,9 +98,9 @@ export function registerLocalCommands(program: Command): void {
     .description('Inspect local state')
     .option('--profile <name>', 'Profile to inspect')
     .option('--json', 'Output in JSON format')
-    .action((opts) => {
+    .action((opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile. Use "fluxra profile use <name>"');
           process.exit(2);

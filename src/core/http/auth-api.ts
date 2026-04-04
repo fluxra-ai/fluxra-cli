@@ -41,11 +41,11 @@ export async function registerAgent(name: string, email: string): Promise<Regist
 /**
  * Create an API key using recovery key authentication
  */
-export async function createApiKey(agentId: string, recoveryKey: string): Promise<CreateKeyResponse> {
+export async function createApiKey(agentId: string, recoveryKey: string, keyName?: string): Promise<CreateKeyResponse> {
   const authHeader = `Basic ${Buffer.from(`${agentId}:${recoveryKey}`).toString('base64')}`;
   const response = await post<CreateKeyResponse>(
     `/api/agents/${agentId}`,
-    {},
+    { name: keyName || 'fluxra-cli-key' },
     { Authorization: authHeader }
   );
   return response.data;
