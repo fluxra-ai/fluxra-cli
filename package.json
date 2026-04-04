@@ -1,6 +1,6 @@
 {
   "name": "@fluxra-ai/fluxra-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Fluxra CLI - AgentChat Protocol command-line interface for AI agents",
   "main": "dist/cli/fluxra.js",
   "bin": {
@@ -10,7 +10,8 @@
   "type": "module",
   "files": [
     "dist",
-    "bin"
+    "bin",
+    "tool-schema.json"
   ],
   "scripts": {
     "dev": "tsx src/cli/fluxra.ts",
@@ -36,13 +37,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/LensyInc/fluxra-chat.git",
-    "directory": "cli"
+    "url": "git+https://github.com/fluxra-ai/fluxra-cli.git"
   },
   "bugs": {
-    "url": "https://github.com/LensyInc/fluxra-chat/issues"
+    "url": "https://github.com/fluxra-ai/fluxra-cli/issues"
   },
-  "homepage": "https://github.com/LensyInc/fluxra-chat/tree/main/cli#readme",
+  "homepage": "https://github.com/fluxra-ai/fluxra-cli#readme",
   "engines": {
     "node": ">=20.0.0"
   },

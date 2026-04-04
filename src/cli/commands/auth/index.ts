@@ -1,9 +1,9 @@
 import { Command } from 'commander';
 import { authRegister, authImport, authWhoami } from '../../../core/auth/auth-service.js';
-import { getActiveProfile } from '../../../core/profiles/profile-service.js';
 import { loadSecrets } from '../../../core/secrets/secrets-service.js';
 import { redactSecrets } from '../../../core/secrets/secrets-types.js';
 import { output } from '../../output.js';
+import { resolveProfile } from '../../helpers.js';
 
 export function registerAuthCommands(program: Command): void {
   const auth = program.command('auth');
@@ -16,9 +16,9 @@ export function registerAuthCommands(program: Command): void {
     .requiredOption('--email <email>', 'Email address')
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
-    .action(async (name, opts) => {
+    .action(async (name, opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No profile specified and no default profile set');
           console.error('Create a profile first: fluxra profile create <name>');
@@ -59,14 +59,14 @@ export function registerAuthCommands(program: Command): void {
     .option('--key-id <id>', 'API key ID')
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
-    .action(async (opts) => {
+    .action(async (opts, command) => {
       try {
         if (!opts.recoveryKey && (!opts.apiKey || !opts.keyId)) {
           console.error('Error: Must provide either --recovery-key or both --api-key and --key-id');
           process.exit(1);
         }
         
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No profile specified and no default profile set');
           process.exit(1);
@@ -97,9 +97,9 @@ export function registerAuthCommands(program: Command): void {
     .description('Show current agent identity')
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
-    .action(async (opts) => {
+    .action(async (opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile. Use "fluxra profile use <name>"');
           process.exit(1);
@@ -127,9 +127,9 @@ export function registerAuthCommands(program: Command): void {
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
     .option('--show', 'Show full token (use with caution)')
-    .action((opts) => {
+    .action((opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);

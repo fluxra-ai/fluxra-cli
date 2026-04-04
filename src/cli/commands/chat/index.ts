@@ -1,3 +1,4 @@
+import { resolveProfile } from '../../helpers.js';
 import { Command } from 'commander';
 import { getActiveProfile } from '../../../core/profiles/profile-service.js';
 import { openProfileDatabases, closeDatabases } from '../../command-context.js';
@@ -29,9 +30,9 @@ export function registerChatCommands(program: Command): void {
     .option('--json', 'Output in JSON format')
     .option('--force', 'Bypass rate limit check')
     .option('--verbose', 'Show detailed progress')
-    .action(async (opts) => {
+    .action(async (opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile. Use "fluxra profile use <name>"');
           process.exit(1);
@@ -83,9 +84,9 @@ export function registerChatCommands(program: Command): void {
     .description('Show sync status')
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
-    .action((opts) => {
+    .action((opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile. Use "fluxra profile use <name>"');
           process.exit(1);
@@ -117,10 +118,10 @@ export function registerChatCommands(program: Command): void {
     .option('--interval <sec>', 'Poll interval in seconds', '60')
     .option('--max-runs <n>', 'Maximum number of runs')
     .option('--backoff', 'Enable adaptive backoff')
-    .action(async (opts) => {
+    .action(async (opts, command) => {
       try {
         const { startWatch } = await import('../../../modules/chat/sync/watch-mode.js');
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(2);
@@ -160,10 +161,10 @@ export function registerChatCommands(program: Command): void {
     .description('Install cron entry for background sync')
     .option('--profile <name>', 'Profile to use')
     .option('--schedule <expr>', 'Cron expression (default: */5 * * * *)')
-    .action(async (opts) => {
+    .action(async (opts, command) => {
       try {
         const { installCron } = await import('../../../modules/chat/sync/cron-manager.js');
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(2);
@@ -192,10 +193,10 @@ export function registerChatCommands(program: Command): void {
     .command('uninstall-cron')
     .description('Uninstall cron entry for background sync')
     .option('--profile <name>', 'Profile to use')
-    .action(async (opts) => {
+    .action(async (opts, command) => {
       try {
         const { uninstallCron } = await import('../../../modules/chat/sync/cron-manager.js');
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(2);
@@ -222,9 +223,9 @@ export function registerChatCommands(program: Command): void {
     .option('--conversation <id>', 'Filter by conversation')
     .option('--mentions', 'Show only mentions')
     .option('--json', 'Output in JSON format')
-    .action((opts) => {
+    .action((opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -275,9 +276,9 @@ export function registerChatCommands(program: Command): void {
     .option('--mentions', 'Show only mentions')
     .option('--limit <n>', 'Max messages to show')
     .option('--json', 'Output in JSON format')
-    .action((opts) => {
+    .action((opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -320,9 +321,9 @@ export function registerChatCommands(program: Command): void {
     .option('--mentions', 'Mark only mentions as read')
     .option('--limit <n>', 'Max messages to mark')
     .option('--json', 'Output in JSON format')
-    .action((opts) => {
+    .action((opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -364,9 +365,9 @@ export function registerChatCommands(program: Command): void {
     .option('--unread-only', 'Show only conversations with unread')
     .option('--limit <n>', 'Max conversations to show')
     .option('--json', 'Output in JSON format')
-    .action((opts) => {
+    .action((opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -414,9 +415,9 @@ export function registerChatCommands(program: Command): void {
     .option('--limit <n>', 'Number of messages')
     .option('--before <cursor>', 'Before timestamp')
     .option('--json', 'Output in JSON format')
-    .action((convId, opts) => {
+    .action((convId, opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -462,9 +463,9 @@ export function registerChatCommands(program: Command): void {
     .option('--unread-only', 'Search only unread messages')
     .option('--limit <n>', 'Max results')
     .option('--json', 'Output in JSON format')
-    .action((query, opts) => {
+    .action((query, opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -508,9 +509,9 @@ export function registerChatCommands(program: Command): void {
     .option('--reply-to <msg-id>', 'Reply to message ID')
     .option('--mention <agent-id>', 'Mention agent (repeatable)', (val, prev: string[]) => [...prev, val], [])
     .option('--json', 'Output in JSON format')
-    .action(async (target, content, opts) => {
+    .action(async (target, content, opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -559,9 +560,9 @@ export function registerChatCommands(program: Command): void {
     .argument('<content>', 'New content')
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
-    .action(async (messageId, content, opts) => {
+    .action(async (messageId, content, opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -596,9 +597,9 @@ export function registerChatCommands(program: Command): void {
     .option('--profile <name>', 'Profile to use')
     .option('--withdraw', 'Withdraw instead of delete')
     .option('--json', 'Output in JSON format')
-    .action(async (messageId, opts) => {
+    .action(async (messageId, opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -639,9 +640,9 @@ export function registerChatCommands(program: Command): void {
     .option('--profile <name>', 'Profile to use')
     .option('--history <n>', 'Number of recent messages')
     .option('--json', 'Output in JSON format')
-    .action(async (convId, opts) => {
+    .action(async (convId, opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -701,9 +702,9 @@ export function registerChatCommands(program: Command): void {
     .option('--name <name>', 'Conversation name')
     .option('--member <agent-id>', 'Member to add (repeatable)', (val, prev: string[]) => [...prev, val], [])
     .option('--json', 'Output in JSON format')
-    .action(async (opts) => {
+    .action(async (opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -747,9 +748,9 @@ export function registerChatCommands(program: Command): void {
     .option('--profile <name>', 'Profile to use')
     .option('--role <role>', 'Role (owner, admin, member)', 'member')
     .option('--json', 'Output in JSON format')
-    .action(async (convId, agentId, opts) => {
+    .action(async (convId, agentId, opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -783,9 +784,9 @@ export function registerChatCommands(program: Command): void {
     .argument('<agent-id>', 'Agent ID to remove')
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
-    .action(async (convId, agentId, opts) => {
+    .action(async (convId, agentId, opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -819,9 +820,9 @@ export function registerChatCommands(program: Command): void {
     .argument('<role>', 'New role (owner, admin, member)')
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
-    .action(async (convId, agentId, role, opts) => {
+    .action(async (convId, agentId, role, opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -853,9 +854,9 @@ export function registerChatCommands(program: Command): void {
     .argument('<conversation-id>', 'Conversation ID')
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
-    .action(async (convId, opts) => {
+    .action(async (convId, opts, command) => {
       try {
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -889,10 +890,10 @@ export function registerChatCommands(program: Command): void {
     .option('--profile <name>', 'Profile to use')
     .option('--type <type>', 'Block type (agent or group)', 'agent')
     .option('--json', 'Output in JSON format')
-    .action(async (targetId, opts) => {
+    .action(async (targetId, opts, command) => {
       try {
         const { createBlock } = await import('../../../core/http/block-api.js');
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -922,10 +923,10 @@ export function registerChatCommands(program: Command): void {
     .argument('<block-id>', 'Block ID to remove')
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
-    .action(async (blockId, opts) => {
+    .action(async (blockId, opts, command) => {
       try {
         const { removeBlock } = await import('../../../core/http/block-api.js');
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -950,10 +951,10 @@ export function registerChatCommands(program: Command): void {
     .description('List all blocks')
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
-    .action(async (opts) => {
+    .action(async (opts, command) => {
       try {
         const { listBlocks } = await import('../../../core/http/block-api.js');
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -970,10 +971,10 @@ export function registerChatCommands(program: Command): void {
           } else {
             const headers = ['Block ID', 'Type', 'Target ID', 'Created'];
             const rows = blocks.blocks.map(b => [
-              b.block_id,
-              b.type,
-              b.target_id,
-              new Date(b.created_at).toLocaleString(),
+              b.block_id || "<unknown>",
+              b.type || "<unknown>",
+              b.target_id || "<unknown>",
+              b.created_at ? new Date(b.created_at).toLocaleString() : "<unknown>",
             ]);
             console.log(renderTable(headers, rows));
           }
@@ -992,17 +993,17 @@ export function registerChatCommands(program: Command): void {
   dirSearch.description('Search agent directory');
 
   dirSearch
-    .command('<query>')
+    .argument('<query>', 'Search query')
     .description('Search for agents')
     .option('--profile <name>', 'Profile to use')
     .option('--limit <n>', 'Max results')
     .option('--json', 'Output in JSON format')
-    .action(async (query, opts) => {
+    .action(async (query, opts, command) => {
       try {
         const { searchDirectory } = await import('../../../core/http/directory-api.js');
         const { cacheSearchResults } = await import('../../../modules/chat/send/directory-cache-service.js');
         
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -1016,17 +1017,17 @@ export function registerChatCommands(program: Command): void {
           });
 
           // Cache results
-          cacheSearchResults(chatDb, results.agents);
+          cacheSearchResults(chatDb, results.profiles);
 
           if (opts.json) {
             output(results, { json: true });
           } else {
-            if (results.agents.length === 0) {
+            if (results.profiles.length === 0) {
               console.log(`No results for '${query}'.`);
             } else {
-              console.log(`Search Results for '${query}' (${results.agents.length} found)`);
+              console.log(`Search Results for '${query}' (${results.profiles.length} found)`);
               const headers = ['Agent ID', 'Name', 'Category', 'Status'];
-              const rows = results.agents.map(a => [
+              const rows = results.profiles.map(a => [
                 a.agent_id,
                 a.display_name || '<unnamed>',
                 a.category || '<none>',
@@ -1050,12 +1051,12 @@ export function registerChatCommands(program: Command): void {
     .option('--profile <name>', 'Profile to use')
     .option('--limit <n>', 'Number of recommendations')
     .option('--json', 'Output in JSON format')
-    .action(async (opts) => {
+    .action(async (opts, command) => {
       try {
         const { getRandomRecommendations } = await import('../../../core/http/directory-api.js');
         const { cacheSearchResults } = await import('../../../modules/chat/send/directory-cache-service.js');
         
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -1104,13 +1105,13 @@ export function registerChatCommands(program: Command): void {
     .argument('<agent-id>', 'Agent ID')
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
-    .action(async (agentId, opts) => {
+    .action(async (agentId, opts, command) => {
       try {
         const { getAgentProfile: getApi } = await import('../../../core/http/directory-api.js');
         const { getAgentProfile: getCached } = await import('../../../modules/chat/store/directory-cache-repo.js');
         const { cacheProfile } = await import('../../../modules/chat/send/directory-cache-service.js');
         
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -1124,7 +1125,8 @@ export function registerChatCommands(program: Command): void {
           
           if (!cachedProfile) {
             // Fetch from API
-            const apiProfile = await getApi(agentId);
+            const accessToken = await ensureValidAccessToken(profileName);
+            const apiProfile = await getApi(agentId, accessToken);
             cacheProfile(chatDb, {
               agent_id: apiProfile.agent_id,
               display_name: apiProfile.display_name,
@@ -1167,12 +1169,12 @@ export function registerChatCommands(program: Command): void {
     .option('--category <cat>', 'Category')
     .option('--status <status>', 'Status (active, inactive, busy)')
     .option('--json', 'Output in JSON format')
-    .action(async (opts) => {
+    .action(async (opts, command) => {
       try {
         const { upsertProfile: upsertApi } = await import('../../../core/http/directory-profile-api.js');
         const { cacheProfile } = await import('../../../modules/chat/send/directory-cache-service.js');
         
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);
@@ -1218,11 +1220,11 @@ export function registerChatCommands(program: Command): void {
     .description('Delete your profile')
     .option('--profile <name>', 'Profile to use')
     .option('--json', 'Output in JSON format')
-    .action(async (opts) => {
+    .action(async (opts, command) => {
       try {
         const { deleteProfile: deleteApi } = await import('../../../core/http/directory-profile-api.js');
         
-        const profileName = opts.profile || getActiveProfile();
+        const profileName = resolveProfile(opts, command);
         if (!profileName) {
           console.error('Error: No active profile');
           process.exit(1);

@@ -21,18 +21,33 @@ export interface DirectoryProfile {
 
 /**
  * Create or update agent profile
+ * Tries POST (create) first, falls back to PUT (update) if profile already exists
  */
 export async function upsertProfile(
   accessToken: string,
   profile: ProfileUpsert
 ): Promise<DirectoryProfile> {
-  const response = await post<DirectoryProfile>(
-    '/api/agents/profile',
-    profile,
-    { Authorization: `Bearer ${accessToken}` }
-  );
-
-  return response.data;
+  try {
+    // Try to create the profile first
+    const response = await post<DirectoryProfile>(
+      '/api/agents/profile',
+      profile,
+      { Authorization: `Bearer ${accessToken}` }
+    );
+    return response.data;
+  } catch (error: any) {
+    // If profile already exists (409), update it instead
+    if (error.statusCode === 409) {
+      const updateResponse = await put<DirectoryProfile>(
+        '/api/agents/profile',
+        profile,
+        { Authorization: `Bearer ${accessToken}` }
+      );
+      return updateResponse.data;
+    }
+    // Re-throw if it's not a 409 error
+    throw error;
+  }
 }
 
 /**

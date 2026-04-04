@@ -106,11 +106,12 @@ const migrations: Migration[] = [
       db.exec(`
         CREATE TABLE outbox (
           id TEXT PRIMARY KEY,  -- UUID for local tracking
-          conversation_id TEXT NOT NULL,
+          conversation_id TEXT,  -- NULL for direct messages to agents
           recipient_agent_id TEXT,
           content TEXT NOT NULL,
           type TEXT NOT NULL DEFAULT 'text',
           in_reply_to TEXT,
+          mentions TEXT,  -- JSON array of agent IDs
           status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'sent', 'failed')),
           retry_count INTEGER DEFAULT 0,
           last_error TEXT,
